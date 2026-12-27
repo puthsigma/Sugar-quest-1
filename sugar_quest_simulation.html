@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUGAR QUEST — 3D Simulation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#120d18;color:#fff;font-family:system-ui,sans-serif}
+#app{max-width:720px;margin:auto;padding:14px;display:flex;flex-direction:column;gap:13px}
+.scene{background:radial-gradient(ellipse at 50% 25%,#8d2429,#270e18 72%,#100b16);border:1px solid #87434c;border-radius:18px;overflow:hidden;position:relative;min-height:310px}
+.floor{position:absolute;bottom:0;left:0;right:0;height:90px;background:repeating-linear-gradient(0deg,transparent 0 24px,#ffffff12 25px 26px),repeating-linear-gradient(90deg,transparent 0 24px,#ffffff12 25px 26px);transform:perspective(100px) rotateX(22deg);transform-origin:bottom}
+.bottle{width:75px;height:185px;margin:auto;position:relative;filter:drop-shadow(9px 12px 5px #0008);transform:perspective(400px) rotateY(-12deg)}
+.cap{height:17px;width:30px;margin:auto;background:linear-gradient(90deg,#a9a9a9,#fff,#777);border-radius:5px 5px 2px 2px}
+.neck{width:30px;height:25px;margin:auto;background:linear-gradient(90deg,#6b1119,#ef4248,#77151e)}
+.body{height:140px;border-radius:17px 17px 14px 14px;background:linear-gradient(90deg,#500e17,#e33a40 35%,#9c141e 68%,#4d0c13);border:2px solid #ff7373;position:relative;overflow:hidden;box-shadow:inset 5px 0 9px #ffffff40,inset -7px 0 9px #0008}
+.label{position:absolute;top:46px;left:-4px;right:-4px;background:linear-gradient(90deg,#9b0e17,#ed2935,#9b0e17);height:52px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:1000;font-size:14px;text-shadow:1px 2px #500}
+.cube{width:28px;height:28px;background:linear-gradient(135deg,#fff,#c5cbd0 65%,#7c8995);transform:rotate(-12deg) skewY(5deg);box-shadow:4px 5px 0 #69737b,7px 9px 9px #0008;border-radius:4px}
+.panel{background:#201b29;border:1px solid #514052;border-radius:14px;padding:13px}
+.gold{color:#ffd36a}button{border-radius:10px;padding:11px 14px;font-weight:800;color:white;cursor:pointer}
+.primary{background:linear-gradient(135deg,#ff575b,#a90d2b);box-shadow:0 4px 0 #650c20;border:0}
+.secondary{background:#383044;border:1px solid #64556b}
+input{accent-color:#ff555b;width:100%}.hidden{display:none!important}
+.bar{height:13px;background:#443746;border-radius:20px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,#ffae42,#f13a4a);transition:width .2s}
+@media(max-width:420px){#app{padding:10px}.scene{min-height:285px}}
+</style>
+</head>
+<body>
+<main id="app">
+<section id="start" class="scene" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:13px">
+ <div class="text-xs" style="letter-spacing:.3em;color:#ffe5a4">3D SCIENCE GAME</div>
+ <div style="font-size:32px;font-weight:1000">SUGAR <span class="gold">QUEST</span></div>
+ <div style="color:#ffe4e4">ภารกิจพิชิตน้ำตาล</div>
+ <div style="display:flex;align-items:end;justify-content:center;gap:34px;margin:12px">
+  <div class="bottle"><div class="cap"></div><div class="neck"></div><div class="body"><div class="label">Coca<br>Cola</div></div></div>
+  <div style="display:flex;flex-direction:column;gap:13px;margin-bottom:10px"><div class="cube"></div><div class="cube" style="margin-left:18px"></div><div class="cube"></div></div>
+ </div>
+ <div style="font-size:13px;color:#ffe4e4">เลือกปริมาณเครื่องดื่ม แล้วพิชิตโจทย์คำนวณน้ำตาล</div>
+ <div class="floor"></div>
+ <button id="startbtn" class="primary" style="z-index:2;width:100%;max-width:320px;font-size:18px">▶ START GAME</button>
+ <div style="font-size:10px;color:#ffd6d6;z-index:2">LEVEL 01 · SUGAR LAB</div>
+</section>
+<section id="game" class="hidden" style="display:flex;flex-direction:column;gap:13px">
+ <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="gold" style="font-size:12px;letter-spacing:.15em">LEVEL 01</div><b style="font-size:22px">SUGAR LAB</b></div><div style="font-size:12px;background:#4a101e;border-radius:9px;padding:9px">MISSION 01 / 03</div></div>
+ <div class="scene" style="display:flex;align-items:center;justify-content:space-around;padding:20px">
+  <div style="text-align:center"><div class="bottle"><div class="cap"></div><div class="neck"></div><div class="body"><div class="label">Coca<br>Cola</div></div></div><div style="font-size:12px;margin-top:8px">เครื่องดื่ม 3D</div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="gold" style="font-size:12px">SUGAR CUBES</div><div id="cubes" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:100px"></div><div style="font-size:12px">น้ำตาลจำลอง</div></div>
+  <div class="floor"></div>
+ </div>
+ <div class="panel">
+  <b>🥤 ภารกิจ: เลือกปริมาณที่ต้องการดื่ม</b>
+  <div style="display:flex;justify-content:space-between;align-items:end;margin-top:15px"><span style="font-size:13px;color:#ddd">ปริมาณเครื่องดื่ม</span><b id="vol" class="gold" style="font-size:24px">250 mL</b></div>
+  <input id="slider" type="range" min="0" max="500" step="10" value="250" style="margin:15px 0">
+  <div style="display:flex;justify-content:space-between;color:#aaa;font-size:12px"><span>0 mL</span><span>250 mL</span><span>500 mL</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px">
+   <button class="secondary preset" data-v="100">100</button><button class="secondary preset" data-v="200">200</button><button class="secondary preset" data-v="300">300</button><button class="secondary preset" data-v="500">500</button>
+  </div>
+ </div>
+ <div class="panel">
+  <div style="font-size:13px;color:#ddd">ผลการคำนวณ</div>
+  <div style="text-align:center;padding:13px"><div id="sugar" class="gold" style="font-size:40px;font-weight:1000">26.5 g</div><div style="font-size:12px;color:#ddd">ปริมาณน้ำตาลที่ได้รับ</div></div>
+  <div style="display:flex;justify-content:space-between;font-size:12px"><span>สัดส่วนเทียบขวดเต็ม</span><span id="percent">50%</span></div>
+  <div class="bar" style="margin-top:8px"><div id="bar" style="width:50%"></div></div>
+  <div style="background:#130f19;padding:12px;border-radius:9px;text-align:center;font-size:13px;margin-top:12px">น้ำตาล = (10.6 × ปริมาตร) ÷ 100<div id="work" class="gold" style="font-weight:bold;margin-top:8px">= (10.6 × 250) ÷ 100 = 26.5 g</div></div>
+ </div>
+ <div class="panel">
+  <b style="font-size:14px">🏆 ภารกิจท้าทาย</b><p style="font-size:12px;color:#ccc">ทดลองปรับปริมาณให้ครบ 3 สถานการณ์</p>
+  <div id="missions" style="display:flex;flex-direction:column;gap:9px;font-size:14px"><div id="m1">○ ทดลอง 100 mL</div><div id="m2">○ ทดลอง 250 mL</div><div id="m3">○ ทดลอง 500 mL</div></div>
+  <div id="done" class="hidden" style="background:#075b3b;padding:12px;border-radius:9px;text-align:center;margin-top:12px">🏆 ยอดเยี่ยม! คุณผ่านภารกิจครบแล้ว</div>
+ </div>
+ <div style="display:flex;gap:9px"><button id="reset" class="secondary" style="flex:1">↻ เริ่มใหม่</button><button id="back" class="secondary" style="flex:1">⌂ หน้าแรก</button></div>
+</section>
+<div style="font-size:10px;color:#aaa;text-align:center">แบบจำลองคำนวณจากความเข้มข้นน้ำตาล 10.6 g/100 mL</div>
+</main>
+<script>
+(()=>{const $=id=>document.getElementById(id);let seen=new Set();
+function update(){let v=+$('slider').value,s=v*10.6/100;$('vol').textContent=v+' mL';$('sugar').textContent=s.toFixed(1)+' g';$('percent').textContent=(v/5)+'%';$('bar').style.width=(v/5)+'%';$('work').textContent='= (10.6 × '+v+') ÷ 100 = '+s.toFixed(1)+' g';$('cubes').innerHTML=Array.from({length:Math.min(12,Math.ceil(s/5))},()=>'<div class="cube"></div>').join('');[100,250,500].forEach((n,i)=>{if(v===n)seen.add(n);$('m'+(i+1)).textContent=(seen.has(n)?'✓ ':'○ ')+'ทดลอง '+n+' mL'});$('done').classList.toggle('hidden',seen.size!==3)}
+$('startbtn').onclick=()=>{$('start').classList.add('hidden');$('game').classList.remove('hidden');update()};
+$('slider').oninput=update;document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{$('slider').value=b.dataset.v;update()});
+$('reset').onclick=()=>{seen.clear();$('slider').value=250;update()};
+$('back').onclick=()=>{$('game').classList.add('hidden');$('start').classList.remove('hidden')};
+})();
+</script>
+</body></html>
